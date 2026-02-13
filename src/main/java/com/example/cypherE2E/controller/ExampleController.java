@@ -49,7 +49,7 @@ public class ExampleController {
             String dataJson = objectMapper.writeValueAsString(handshakeData);
             ApiResponse response = new ApiResponse(200, "Success", dataJson);
 
-            log.info("🔑 Handshake generado - Server: {}, Client: {}, Hash: {}",
+            log.info("Handshake generado - Server: {}, Client: {}, Hash: {}",
                      serverTimestamp, clientTimestamp, hash);
 
             return ResponseEntity.ok(response);
@@ -64,7 +64,7 @@ public class ExampleController {
     @PostMapping("/test-plain")
     @NoRestCipher
     public ResponseEntity<TestResponse> testPlain(@RequestBody TestRequest request) {
-        log.info("🔓 [SIN CIFRADO] Recibido: {}", request.name());
+        log.info("[SIN CIFRADO] Recibido: {}", request.name());
 
         return ResponseEntity.ok(new TestResponse(
             "Hola " + request.name() + "! Este mensaje NO está cifrado",
@@ -72,43 +72,17 @@ public class ExampleController {
         ));
     }
 
-    // ========== ENDPOINT CON CIFRADO E2E ==========
-    @PostMapping("/test-encrypted")
-    @RestCipher
-    public ResponseEntity<TestResponse> testEncrypted(@RequestBody TestRequest request) {
-        log.info("🔐 [CIFRADO E2E] Mensaje descifrado: {}", request.name());
-
-        // Guardar mensaje recibido
-        receivedMessages.add(request.name());
-
-        return ResponseEntity.ok(new TestResponse(
-            "Hola " + request.name() + "! Este mensaje SERÁ CIFRADO automáticamente",
-            "encrypted"
-        ));
-    }
-
     // ========== ENDPOINT POST CON CIFRADO E2E (descifra entrada, cifra salida) ==========
     @PostMapping("/process")
     @RestCipher
     public ResponseEntity<ProcessResponse> process(@RequestBody ProcessRequest request) {
-        log.info("🔐 [E2E] Mensaje descifrado recibido: {}", request.message());
+        log.info("Mensaje descifrado recibido: {}", request.message());
         Date fecha = new Date();
-        // Aquí va tu lógica de negocio con el mensaje ya descifrado
         String processedMessage = "Procesado: " + request.message() + " " + fecha.toString();
 
-        // La librería cifra automáticamente la respuesta
         return ResponseEntity.ok(new ProcessResponse(200, "Success", processedMessage));
     }
 
-    // ========== VER MENSAJES RECIBIDOS ==========
-    @GetMapping("/messages")
-    @NoRestCipher
-    public ResponseEntity<MessagesResponse> getMessages() {
-        return ResponseEntity.ok(new MessagesResponse(
-            receivedMessages.size(),
-            receivedMessages
-        ));
-    }
 
     /**
      * Genera un hash HMAC basado en los timestamps del servidor y cliente
@@ -146,8 +120,7 @@ public class ExampleController {
     }
 }
 
-record ExampleRequest(String message) {}
-record ExampleResponse(String result) {}
+
 record TestRequest(String name) {}
 record TestResponse(String message, String type) {}
 record MessagesResponse(int total, List<String> messages) {}
