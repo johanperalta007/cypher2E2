@@ -1,0 +1,17 @@
+adl:
+  rest-cipher:
+    enabled: true
+    publicKeyPath: /api/v1/public-key
+    timeout: PT40S
+    serverTimeout: PT30M
+    rsaPrivateKey: ${RSA_PRIVATE_KEY}
+    rsaPublicKey: ${RSA_PUBLIC_KEY}
+    hmacKey: ${HMAC_KEY:${RSA_PRIVATE_KEY}}
+    signature-algorithm: ${SIGNATURE_ALGORITHM:HmacSHA1}
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cypherE2E
